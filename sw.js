@@ -1,5 +1,5 @@
 // Para publicar uma atualização do app, aumente o número da versão abaixo.
-const VERSAO = 'gastos-v1';
+const VERSAO = 'gastos-v2';
 
 const ARQUIVOS = [
   'index.html',

@@ -3,9 +3,10 @@
 :root { color-scheme: dark; }
 body { font-family: -apple-system, "Segoe UI", sans-serif; background: #0f1115; color: #e8eaed; -webkit-text-size-adjust: 100%; }
 .logo {
-  text-align: center; font-size: 22px; font-weight: 800; letter-spacing: 6px;
-  padding: calc(14px + env(safe-area-inset-top)) 16px 2px 22px; /* 22px à esquerda compensa o espaço final do letter-spacing */
+  text-align: center; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; color: #fff;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 2px;
 }
+.logo span { color: #7ce3a8; } /* wordmark bicolor: ".PD" em verde */
 main {
   max-width: 480px; margin: 0 auto;
   padding: 4px calc(16px + env(safe-area-inset-right))
@@ -15,7 +16,7 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 
 .menu { display: flex; justify-content: space-between; }
-.link { background: none; border: 0; color: #8ab4ff; padding: 10px 4px; min-height: 44px; }
+.link { background: none; border: 0; color: #7ce3a8; padding: 10px 4px; min-height: 44px; }
 .bloco { display: block; width: 100%; }
 .vermelho { color: #ff8787; }
 .seletor { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; color: #b6bdc8; font-size: 15px; }
@@ -23,7 +24,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .total { font-size: 38px; font-weight: 700; text-align: center; margin-top: 6px; overflow-wrap: anywhere; }
 .suave { display: block; color: #a3aab6; font-size: 14px; margin: 4px 0; }
 .centro { text-align: center; }
-.aviso { display: block; width: 100%; margin-top: 12px; padding: 12px; background: #17264a; border: 1px solid #2c4580; border-radius: 12px; color: #cfe0ff; }
+.aviso { display: block; width: 100%; margin-top: 12px; padding: 12px; background: #12261d; border: 1px solid #24533d; border-radius: 12px; color: #c9f5dc; }
 .caixa { background: #1a1d23; border-radius: 16px; padding: 2px 14px; margin-top: 14px; }
 .vazio { padding: 24px 14px; text-align: center; color: #a3aab6; }
 .linha { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid #2a2f38; padding: 13px 0; }
@@ -32,7 +33,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .linha-topo span { min-width: 0; overflow-wrap: anywhere; }
 .linha-topo b { white-space: nowrap; }
 .barra { display: block; height: 7px; background: #2a2f38; border-radius: 4px; margin-top: 8px; }
-.barra i { display: block; height: 100%; background: #4c8dff; border-radius: 4px; }
+.barra i { display: block; height: 100%; background: #7ce3a8; border-radius: 4px; }
 .limite { background: #1a1d23; border-radius: 16px; padding: 12px 14px; margin-top: 14px; }
 .limite .barra { height: 12px; }
 .limite .suave { margin-bottom: 0; }
@@ -44,7 +45,7 @@ button { cursor: pointer; touch-action: manipulation; }
   position: fixed; left: 50%; transform: translateX(-50%);
   bottom: calc(14px + env(safe-area-inset-bottom));
   width: min(448px, calc(100% - 32px)); padding: 16px;
-  background: #2563eb; color: #fff; border: 0; border-radius: 16px; font-weight: 600;
+  background: #7ce3a8; color: #0f1115; border: 0; border-radius: 16px; font-weight: 600;
   box-shadow: 0 6px 18px rgba(0, 0, 0, .5);
 }
 
@@ -67,7 +68,7 @@ input.valor { font-size: 28px; font-weight: 700; }
 .dupla { display: flex; gap: 10px; align-items: flex-end; }
 .dupla .botao { flex: 1; }
 .botao { display: block; width: 100%; min-height: 48px; margin-top: 12px; padding: 10px; background: #1a1d23; border: 1px solid #3a404b; border-radius: 12px; }
-.principal { background: #2563eb; border-color: #2563eb; color: #fff; font-weight: 600; }
+.principal { background: #7ce3a8; border-color: #7ce3a8; color: #0f1115; font-weight: 600; }
 .perigo { color: #ff8787; border-color: #6b2f33; }
 .erro { color: #ff8787; margin-top: 10px; }
 .erro:empty { display: none; }

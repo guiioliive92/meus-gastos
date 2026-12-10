@@ -3,6 +3,7 @@ import { umaVez } from '../envio.js';
 import { criarSegmento, renomearSegmento, apagarSegmento, definirLimite } from '../modelo.js';
 import { lerValor } from '../dinheiro.js';
 import { secaoDeBackup } from './backup.js';
+import { secaoDePin } from './seguranca.js';
 
 export function desenhar(raiz, contexto) {
   const estado = contexto.estado();
@@ -73,6 +74,7 @@ export function desenhar(raiz, contexto) {
     el('div', { class: 'segmento-linha' },
       novoNome,
       botao('Adicionar', () => executar(() => aplicarERedesenhar((e) => criarSegmento(e, novoNome.value))), 'link')),
+    ...secaoDePin(contexto, executar, 'ajustes'),
     ...secaoDeBackup(contexto, executar, 'ajustes', 'ciclo'),
   );
 }

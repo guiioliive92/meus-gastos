@@ -38,6 +38,19 @@ export async function salvar(estado, nomeBanco = 'gastos') {
   await transacao(nomeBanco, 'readwrite', (loja) => loja.put(estado, CHAVE));
 }
 
+// O PIN fica fora do Estado: não entra no backup nem vai para outro aparelho.
+const CHAVE_PIN = 'pin';
+
+export async function carregarPin(nomeBanco = 'gastos') {
+  return (await transacao(nomeBanco, 'readonly', (loja) => loja.get(CHAVE_PIN))) ?? null;
+}
+
+export async function salvarPin(registro, nomeBanco = 'gastos') {
+  await transacao(nomeBanco, 'readwrite', (loja) => (registro
+    ? loja.put(registro, CHAVE_PIN)
+    : loja.delete(CHAVE_PIN)));
+}
+
 export function criarGravador(salvarFn, aoFalhar) {
   return async (novoEstado) => {
     try {

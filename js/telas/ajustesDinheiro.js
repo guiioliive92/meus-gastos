@@ -5,6 +5,7 @@ import {
   definirSaldoInicial, categorias, categoriaEmUso, criarCategoria, renomearCategoria, apagarCategoria,
 } from '../conta.js';
 import { secaoDeBackup } from './backup.js';
+import { secaoDePin } from './seguranca.js';
 
 export function desenhar(raiz, contexto) {
   const estado = contexto.estado();
@@ -81,6 +82,7 @@ export function desenhar(raiz, contexto) {
     el('div', { class: 'segmento-linha' },
       novaCategoria,
       botao('Adicionar', () => executar(() => aplicarERedesenhar((e) => criarCategoria(e, novaCategoria.value))), 'link')),
+    ...secaoDePin(contexto, executar, 'ajustesDinheiro'),
     ...secaoDeBackup(contexto, executar, 'ajustesDinheiro', 'dinheiro'),
   );
 }

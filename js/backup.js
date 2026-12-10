@@ -1,5 +1,6 @@
 import { dataValida, cicloValido, centavosValidos } from './modelo.js';
 import { cicloDaData, somarCiclos, periodo } from './ciclo.js';
+import { CATEGORIAS_INICIAIS } from './conta.js';
 
 // Sugere backup se não houve nenhum desde o último dia 10 que já passou.
 export function sugerirBackup(estado, hoje) {
@@ -63,5 +64,23 @@ export function lerBackup(conteudo) {
   exigir(e.ultimoBackupEm === null || dataValida(e.ultimoBackupEm));
   // Backups antigos não têm limite: campo opcional.
   exigir(e.limiteCentavos == null || centavosValidos(e.limiteCentavos));
-  return { ...e, limiteCentavos: e.limiteCentavos ?? null };
+
+  // Backups antigos não têm dinheiro em conta: campos opcionais.
+  const listaDeCategorias = e.categoriasConta ?? CATEGORIAS_INICIAIS;
+  const categorias = idsUnicos(listaDeCategorias);
+  exigir(categorias.size > 0 && listaDeCategorias.every((c) => preenchido(c.nome)));
+  const movimentos = e.movimentos ?? [];
+  idsUnicos(movimentos);
+  exigir(movimentos.every((m) => ['entrada', 'saida', 'aplicacao', 'resgate'].includes(m.tipo)
+    && centavosValidos(m.centavos) && dataValida(m.data) && texto(m.descricao)
+    && (m.tipo === 'saida' ? categorias.has(m.categoriaId) : m.categoriaId == null)));
+
+  exigir(e.saldoInicialCentavos == null || centavosValidos(e.saldoInicialCentavos));
+
+  return {
+    ...e,
+    limiteCentavos: e.limiteCentavos ?? null,
+    movimentos,
+    saldoInicialCentavos: e.saldoInicialCentavos ?? null,
+  };
 }

@@ -7,8 +7,13 @@ import { desenhar as lancamentos } from './telas/lancamentos.js';
 import { desenhar as historico } from './telas/historico.js';
 import { desenhar as formulario } from './telas/formulario.js';
 import { desenhar as ajustes } from './telas/ajustes.js';
+import { desenhar as dinheiro } from './telas/dinheiro.js';
+import { desenhar as movimento } from './telas/movimento.js';
+import { desenhar as ajustesDinheiro } from './telas/ajustesDinheiro.js';
 
-const telas = { ciclo, lancamentos, historico, formulario, ajustes };
+const telas = { ciclo, lancamentos, historico, formulario, ajustes, dinheiro, movimento, ajustesDinheiro };
+// Telas que mostram o menu do rodapé, na ordem em que aparecem.
+const SECOES = { dinheiro: 'Dinheiro', ciclo: 'Cartão de crédito' };
 const raiz = document.getElementById('app');
 const caixaDeAviso = document.getElementById('aviso');
 
@@ -43,9 +48,20 @@ function aplicar(operacao) {
   return resultado;
 }
 
+function menuDoRodape() {
+  return el('nav', { class: 'rodape', 'aria-label': 'Seções' },
+    Object.entries(SECOES).map(([nome, rotulo]) => el('button', {
+      type: 'button',
+      class: nome === tela.nome ? 'ativo' : '',
+      'aria-current': nome === tela.nome ? 'page' : null,
+      onclick: () => { if (nome !== tela.nome) ir(nome); },
+    }, rotulo)));
+}
+
 function redesenhar() {
   raiz.replaceChildren();
   telas[tela.nome](raiz, contexto, tela.parametros);
+  if (SECOES[tela.nome]) raiz.append(menuDoRodape());
 }
 
 function mostrar(nome, parametros) {
@@ -68,7 +84,7 @@ async function atualizarDia() {
   relogio.atualizar();
   await gerarDoDia();
   // No formulário não redesenha, para não apagar o que está sendo digitado.
-  if (tela.nome !== 'formulario') redesenhar();
+  if (tela.nome !== 'formulario' && tela.nome !== 'movimento') redesenhar();
 }
 
 async function iniciar() {

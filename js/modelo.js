@@ -13,6 +13,8 @@ export function estadoInicial() {
     recorrencias: [],
     ultimoBackupEm: null,
     limiteCentavos: null, // limite de gasto por ciclo; null = sem limite
+    movimentos: [], // dinheiro em conta (entradas, saídas, investimentos)
+    saldoInicialCentavos: null, // dinheiro em conta antes das movimentações; null = nenhum
   };
 }
 

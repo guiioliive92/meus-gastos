@@ -1,5 +1,5 @@
 // Para publicar uma atualização do app, aumente o número da versão abaixo.
-const VERSAO = 'gastos-v4';
+const VERSAO = 'gastos-v5';
 
 const ARQUIVOS = [
   'index.html',
@@ -12,6 +12,7 @@ const ARQUIVOS = [
   'js/armazenamento.js',
   'js/backup.js',
   'js/ciclo.js',
+  'js/conta.js',
   'js/dia.js',
   'js/dinheiro.js',
   'js/envio.js',
@@ -19,11 +20,15 @@ const ARQUIVOS = [
   'js/parcelas.js',
   'js/recorrencia.js',
   'js/telas/ajustes.js',
+  'js/telas/ajustesDinheiro.js',
+  'js/telas/backup.js',
   'js/telas/base.js',
   'js/telas/ciclo.js',
+  'js/telas/dinheiro.js',
   'js/telas/formulario.js',
   'js/telas/historico.js',
   'js/telas/lancamentos.js',
+  'js/telas/movimento.js',
 ];
 
 // Este arquivo só cuida dos arquivos do app. Os gastos (IndexedDB) não são tocados.

@@ -1,14 +1,11 @@
 import { el, botao, topo } from './base.js';
 import { umaVez } from '../envio.js';
-import { formatarData } from '../ciclo.js';
 import { criarSegmento, renomearSegmento, apagarSegmento, definirLimite } from '../modelo.js';
 import { lerValor } from '../dinheiro.js';
-import { gerarRecorrencias } from '../recorrencia.js';
-import { gerarBackup, lerBackup } from '../backup.js';
+import { secaoDeBackup } from './backup.js';
 
 export function desenhar(raiz, contexto) {
   const estado = contexto.estado();
-  const hoje = contexto.hoje();
   const erro = el('p', { class: 'erro', role: 'alert' });
 
   const executar = umaVez(async (acao) => {
@@ -55,40 +52,6 @@ export function desenhar(raiz, contexto) {
 
   const novoNome = el('input', { type: 'text', maxlength: '30', placeholder: 'Novo segmento', 'aria-label': 'Novo segmento' });
 
-  async function exportar() {
-    const conteudo = gerarBackup({ ...estado, ultimoBackupEm: hoje }, hoje);
-    const arquivo = new File([conteudo], `gastos-backup-${hoje}.json`, { type: 'application/json' });
-    if (navigator.canShare?.({ files: [arquivo] })) {
-      try {
-        // Precisa ser a primeira espera após o toque, exigência do iPhone.
-        await navigator.share({ files: [arquivo] });
-      } catch (falha) {
-        if (falha.name === 'AbortError') return; // cancelado: não conta como backup
-        throw new Error('Não foi possível compartilhar o arquivo.');
-      }
-    } else {
-      const endereco = URL.createObjectURL(arquivo);
-      el('a', { href: endereco, download: arquivo.name }).click();
-      setTimeout(() => URL.revokeObjectURL(endereco), 1000);
-    }
-    await aplicarERedesenhar((e) => ({ ...e, ultimoBackupEm: hoje }));
-  }
-
-  const seletorDeArquivo = el('input', { type: 'file', accept: '.json,application/json', hidden: true });
-  seletorDeArquivo.addEventListener('change', () => executar(async () => {
-    const [arquivo] = seletorDeArquivo.files;
-    if (!arquivo) return;
-    const texto = await arquivo.text();
-    seletorDeArquivo.value = '';
-    const restaurado = lerBackup(texto);
-    const pergunta = `Restaurar este backup, com ${restaurado.lancamentos.length} lançamentos? Todos os dados atuais serão substituídos.`;
-    if (!confirm(pergunta)) return;
-    if (await contexto.aplicar(() => gerarRecorrencias(restaurado, hoje))) {
-      contexto.ir('ciclo');
-      contexto.avisar('Backup restaurado.');
-    }
-  }));
-
   const limite = estado.limiteCentavos ?? null;
   const campoLimite = el('input', { type: 'text', inputmode: 'decimal', placeholder: 'Ex.: 3000,00', 'aria-label': 'Limite de gastos por ciclo' });
   if (limite) campoLimite.value = (limite / 100).toFixed(2).replace('.', ',');
@@ -98,7 +61,7 @@ export function desenhar(raiz, contexto) {
   });
 
   raiz.append(
-    topo('Ajustes', () => contexto.ir('ciclo')),
+    topo('Ajustes do cartão', () => contexto.ir('ciclo')),
     erro,
     el('h2', {}, 'Limite do ciclo'),
     el('p', { class: 'suave' }, 'Quanto você quer gastar, no máximo, em cada ciclo. Deixe vazio para não usar limite.'),
@@ -110,13 +73,6 @@ export function desenhar(raiz, contexto) {
     el('div', { class: 'segmento-linha' },
       novoNome,
       botao('Adicionar', () => executar(() => aplicarERedesenhar((e) => criarSegmento(e, novoNome.value))), 'link')),
-    el('h2', {}, 'Backup'),
-    el('p', { class: 'suave' }, estado.ultimoBackupEm
-      ? `Último backup: ${formatarData(estado.ultimoBackupEm)}`
-      : 'Nenhum backup feito ainda.'),
-    el('p', { class: 'suave' }, 'Salve o arquivo no app Arquivos ou no iCloud Drive. Sem um backup, apagar o app apaga os gastos.'),
-    botao('Exportar backup', () => executar(exportar), 'botao principal'),
-    botao('Restaurar backup', () => seletorDeArquivo.click()),
-    seletorDeArquivo,
+    ...secaoDeBackup(contexto, executar, 'ajustes', 'ciclo'),
   );
 }

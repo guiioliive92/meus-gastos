@@ -1,7 +1,8 @@
 import { el, botao, topo } from './base.js';
 import { umaVez } from '../envio.js';
 import { formatarData } from '../ciclo.js';
-import { criarSegmento, renomearSegmento, apagarSegmento } from '../modelo.js';
+import { criarSegmento, renomearSegmento, apagarSegmento, definirLimite } from '../modelo.js';
+import { lerValor } from '../dinheiro.js';
 import { gerarRecorrencias } from '../recorrencia.js';
 import { gerarBackup, lerBackup } from '../backup.js';
 
@@ -88,9 +89,22 @@ export function desenhar(raiz, contexto) {
     }
   }));
 
+  const limite = estado.limiteCentavos ?? null;
+  const campoLimite = el('input', { type: 'text', inputmode: 'decimal', placeholder: 'Ex.: 3000,00', 'aria-label': 'Limite de gastos por ciclo' });
+  if (limite) campoLimite.value = (limite / 100).toFixed(2).replace('.', ',');
+  const salvarLimite = () => executar(() => {
+    const digitado = campoLimite.value.trim();
+    return aplicarERedesenhar((e) => definirLimite(e, digitado ? lerValor(digitado) : null));
+  });
+
   raiz.append(
     topo('Ajustes', () => contexto.ir('ciclo')),
     erro,
+    el('h2', {}, 'Limite do ciclo'),
+    el('p', { class: 'suave' }, 'Quanto você quer gastar, no máximo, em cada ciclo. Deixe vazio para não usar limite.'),
+    el('div', { class: 'segmento-linha' },
+      campoLimite,
+      botao('Salvar', salvarLimite, 'link')),
     el('h2', {}, 'Segmentos'),
     el('div', { class: 'caixa' }, estado.segmentos.map(linhaDeSegmento)),
     el('div', { class: 'segmento-linha' },

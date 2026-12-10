@@ -33,6 +33,27 @@ export function desenhar(raiz, contexto, parametros = {}) {
   el('span', { class: 'linha-topo' }, el('span', {}, `${segmento.nome} ›`), el('b', {}, formatarValor(centavos))),
   el('span', { class: 'barra' }, el('i', { style: `width:${Math.max(2, Math.round((centavos / maior) * 100))}%` }))));
 
+  const total = totalDoCiclo(estado, id);
+  const limite = estado.limiteCentavos ?? null;
+  const usado = limite ? total / limite : 0;
+  const nivel = usado > 1 ? 'estourou' : usado >= 0.8 ? 'atencao' : '';
+  const textoLimite = !limite ? '' : total > limite
+    ? `Passou ${formatarValor(total - limite)} do limite`
+    : `Restam ${formatarValor(limite - total)}`;
+  const blocoLimite = limite && el('div', { class: `limite ${nivel}` },
+    el('span', { class: 'linha-topo' },
+      el('span', {}, `Limite ${formatarValor(limite)}`),
+      el('b', {}, `${Math.round(usado * 100)}%`)),
+    el('span', {
+      class: 'barra',
+      role: 'progressbar',
+      'aria-label': 'Gasto em relação ao limite',
+      'aria-valuemin': '0',
+      'aria-valuemax': '100',
+      'aria-valuenow': String(Math.min(100, Math.round(usado * 100))),
+    }, el('i', { style: `width:${Math.min(100, Math.round(usado * 100))}%` })),
+    el('span', { class: 'suave' }, textoLimite));
+
   raiz.append(...visiveis([
     el('nav', { class: 'menu' },
       botao('Histórico', () => contexto.ir('historico'), 'link'),
@@ -41,8 +62,10 @@ export function desenhar(raiz, contexto, parametros = {}) {
       el('button', { type: 'button', class: 'seta', 'aria-label': 'Ciclo anterior', onclick: () => verCiclo(somarCiclos(id, -1)) }, '‹'),
       el('span', {}, `Ciclo ${rotuloDoCiclo(id)}`),
       el('button', { type: 'button', class: 'seta', 'aria-label': 'Ciclo seguinte', onclick: () => verCiclo(somarCiclos(id, 1)) }, '›')),
-    el('p', { class: 'total' }, formatarValor(totalDoCiclo(estado, id))),
+    el('p', { class: 'total' }, formatarValor(total)),
     el('p', { class: 'suave centro' }, legenda),
+    blocoLimite,
+    !limite && id === atual && botao('Definir limite de gastos ›', () => contexto.ir('ajustes'), 'link bloco'),
     id !== atual && botao('Voltar ao ciclo atual', () => verCiclo(atual), 'link bloco'),
     id === atual && cicloDaData(hoje) !== atual && botao(
       `Próximo ciclo: ${formatarValor(totalDoCiclo(estado, proximo))} ›`, () => verCiclo(proximo), 'aviso'),

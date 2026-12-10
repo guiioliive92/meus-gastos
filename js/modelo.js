@@ -12,7 +12,14 @@ export function estadoInicial() {
     lancamentos: [],
     recorrencias: [],
     ultimoBackupEm: null,
+    limiteCentavos: null, // limite de gasto por ciclo; null = sem limite
   };
+}
+
+// Define (ou remove, com null) o limite de gasto de cada ciclo.
+export function definirLimite(e, centavos) {
+  if (centavos !== null && !centavosValidos(centavos)) throw new Error('Digite um valor maior que zero.');
+  return { ...e, limiteCentavos: centavos };
 }
 
 export function dataValida(iso) {

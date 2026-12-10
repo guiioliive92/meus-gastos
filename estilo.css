@@ -2,9 +2,13 @@
 [hidden] { display: none !important; }
 :root { color-scheme: dark; }
 body { font-family: -apple-system, "Segoe UI", sans-serif; background: #0f1115; color: #e8eaed; -webkit-text-size-adjust: 100%; }
+.logo {
+  text-align: center; font-size: 22px; font-weight: 800; letter-spacing: 6px;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 2px 22px; /* 22px à esquerda compensa o espaço final do letter-spacing */
+}
 main {
   max-width: 480px; margin: 0 auto;
-  padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+  padding: 4px calc(16px + env(safe-area-inset-right))
     calc(100px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
 }
 button, input, select { font: inherit; color: inherit; }
@@ -29,6 +33,12 @@ button { cursor: pointer; touch-action: manipulation; }
 .linha-topo b { white-space: nowrap; }
 .barra { display: block; height: 7px; background: #2a2f38; border-radius: 4px; margin-top: 8px; }
 .barra i { display: block; height: 100%; background: #4c8dff; border-radius: 4px; }
+.limite { background: #1a1d23; border-radius: 16px; padding: 12px 14px; margin-top: 14px; }
+.limite .barra { height: 12px; }
+.limite .suave { margin-bottom: 0; }
+.limite.atencao .barra i { background: #f5b63d; }
+.limite.estourou .barra i { background: #ff6b6b; }
+.limite.estourou .suave { color: #ff8787; }
 .etiqueta { display: inline-block; background: #2a2f38; border-radius: 8px; padding: 1px 7px; margin-left: 6px; font-size: 12px; }
 .adicionar {
   position: fixed; left: 50%; transform: translateX(-50%);

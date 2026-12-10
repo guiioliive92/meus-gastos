@@ -61,5 +61,7 @@ export function lerBackup(conteudo) {
       && recorrencias.has(l.recorrencia.id) && cicloValido(l.recorrencia.cicloOrigem)))));
 
   exigir(e.ultimoBackupEm === null || dataValida(e.ultimoBackupEm));
-  return e;
+  // Backups antigos não têm limite: campo opcional.
+  exigir(e.limiteCentavos == null || centavosValidos(e.limiteCentavos));
+  return { ...e, limiteCentavos: e.limiteCentavos ?? null };
 }

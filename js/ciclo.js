@@ -32,7 +32,8 @@ export function cicloDaData(iso) {
 
 export function cicloAtual(hoje) {
   const [ano, mes, dia] = partes(hoje);
-  return montarId(ano, dia >= 15 ? mes + 1 : mes);
+  // A partir do dia 11 (logo após o fechamento) o app já abre no ciclo novo.
+  return montarId(ano, dia >= 11 ? mes + 1 : mes);
 }
 
 export function periodo(id) {

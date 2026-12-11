@@ -14,7 +14,7 @@ export function desenhar(raiz, contexto, parametros = {}) {
   const hoje = contexto.hoje();
   const atual = cicloAtual(hoje);
   const id = parametros.cicloId || atual;
-  // Voltar ao ciclo atual deixa de fixar o ciclo, para acompanhar a virada do dia 15.
+  // Voltar ao ciclo atual deixa de fixar o ciclo, para acompanhar a virada do dia 11.
   const verCiclo = (alvo) => contexto.ir('ciclo', alvo === atual ? {} : { cicloId: alvo });
   const aqui = { tela: 'ciclo', parametros };
 

@@ -1,5 +1,5 @@
 // Para publicar uma atualização do app, aumente o número da versão abaixo.
-const VERSAO = 'gastos-v10';
+const VERSAO = 'gastos-v11';
 // O leitor de notas (vendor/, ~5 MB) não entra na lista abaixo: é guardado no
 // primeiro uso, num cache próprio que sobrevive às atualizações do app.
 const CACHE_DO_LEITOR = 'leitor-de-notas-v1';

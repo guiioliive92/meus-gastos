@@ -15,8 +15,15 @@ main {
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 
-.menu { display: flex; justify-content: space-between; }
+.menu { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 .link { background: none; border: 0; color: #7ce3a8; padding: 10px 4px; min-height: 44px; }
+/* Histórico, Ajustes e "‹ Voltar" com caixa de botão, como as setas, para não tocar errado */
+.menu .link, .topo .link {
+  min-height: 40px; padding: 0 14px; border-radius: 12px;
+  background: #1a1d23; border: 1px solid #2f343d; font-weight: 600;
+}
+.menu .link:active, .topo .link:active { background: #12261d; border-color: #24533d; }
+.topo + .seletor { margin-top: 22px; } /* mesmo respiro do menu: "‹ Voltar" longe da seta ‹ */
 .bloco { display: block; width: 100%; }
 .vermelho { color: #ff8787; }
 .seletor { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; color: #b6bdc8; font-size: 15px; }

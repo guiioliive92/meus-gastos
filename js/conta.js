@@ -1,6 +1,6 @@
 // Dinheiro em conta: entradas, saídas e investimentos, organizados por mês do calendário.
 // Operações puras: cada uma devolve um novo Estado.
-import { novoId, dataValida, centavosValidos } from './modelo.js';
+import { novoId, dataValida, centavosValidos, moverNaLista } from './modelo.js';
 
 export const TIPOS = {
   entrada: 'Entrada',
@@ -43,6 +43,11 @@ export function criarCategoria(e, nome) {
 export function renomearCategoria(e, id, nome) {
   const limpo = nomeLivre(e, nome, id);
   return { ...e, categoriasConta: categorias(e).map((c) => (c.id === id ? { ...c, nome: limpo } : c)) };
+}
+
+// Ordem das categorias de saída: vale nos Ajustes e no campo Categoria.
+export function moverCategoria(e, id, posicao) {
+  return { ...e, categoriasConta: moverNaLista(categorias(e), id, posicao) };
 }
 
 export const categoriaEmUso = (e, id) => movimentos(e).some((m) => m.categoriaId === id);

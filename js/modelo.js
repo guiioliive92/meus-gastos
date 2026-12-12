@@ -142,6 +142,21 @@ export function renomearSegmento(e, id, nome) {
   return { ...e, segmentos: e.segmentos.map((s) => (s.id === id ? { ...s, nome: limpo } : s)) };
 }
 
+// Muda a posição de um item numa lista (devolve uma lista nova). Posição fora da lista vai para a ponta.
+export function moverNaLista(lista, id, posicao) {
+  const de = lista.findIndex((x) => x.id === id);
+  if (de < 0) throw new Error('Item não encontrado.');
+  const para = Math.max(0, Math.min(lista.length - 1, posicao));
+  const nova = lista.filter((x) => x.id !== id);
+  nova.splice(para, 0, lista[de]);
+  return nova;
+}
+
+// Ordem dos segmentos: vale nos Ajustes e no campo Segmento dos formulários.
+export function moverSegmento(e, id, posicao) {
+  return { ...e, segmentos: moverNaLista(e.segmentos, id, posicao) };
+}
+
 export function apagarSegmento(e, id, destinoId = null) {
   if (e.segmentos.length === 1) throw new Error('É preciso manter pelo menos um segmento.');
   const emUso = [...e.lancamentos, ...e.recorrencias].some((x) => x.segmentoId === id);

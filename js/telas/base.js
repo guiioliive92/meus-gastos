@@ -32,6 +32,14 @@ const ICONES = {
     ['path', { d: 'M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3' }],
     ['path', { d: 'M17 12h4v4h-4a2 2 0 0 1 0-4z' }],
   ],
+  alca: [ // seis pontos (grip), preenchidos
+    ['circle', { cx: '9', cy: '6', r: '1.6', fill: 'currentColor', stroke: 'none' }],
+    ['circle', { cx: '15', cy: '6', r: '1.6', fill: 'currentColor', stroke: 'none' }],
+    ['circle', { cx: '9', cy: '12', r: '1.6', fill: 'currentColor', stroke: 'none' }],
+    ['circle', { cx: '15', cy: '12', r: '1.6', fill: 'currentColor', stroke: 'none' }],
+    ['circle', { cx: '9', cy: '18', r: '1.6', fill: 'currentColor', stroke: 'none' }],
+    ['circle', { cx: '15', cy: '18', r: '1.6', fill: 'currentColor', stroke: 'none' }],
+  ],
   cartao: [
     ['rect', { x: '2.5', y: '5', width: '19', height: '14', rx: '2.5' }],
     ['path', { d: 'M2.5 10h19' }],

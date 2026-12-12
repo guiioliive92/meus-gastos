@@ -2,13 +2,14 @@ import { el, botao, topo } from './base.js';
 import { umaVez } from '../envio.js';
 import { lerValor } from '../dinheiro.js';
 import {
-  definirSaldoInicial, categorias, categoriaEmUso, criarCategoria, renomearCategoria, apagarCategoria,
+  definirSaldoInicial, categorias, categoriaEmUso, criarCategoria, renomearCategoria, apagarCategoria, moverCategoria,
 } from '../conta.js';
+import { alca, tornarOrdenavel } from './arrastar.js';
 import { secaoDeBackup } from './backup.js';
 import { secaoDePin } from './seguranca.js';
 import { secaoDeTema } from './aparencia.js';
 
-export function desenhar(raiz, contexto) {
+export function desenhar(raiz, contexto, parametros = {}) {
   const estado = contexto.estado();
   const erro = el('p', { class: 'erro', role: 'alert' });
 
@@ -34,8 +35,8 @@ export function desenhar(raiz, contexto) {
     }
   });
 
-  const aplicarERedesenhar = async (operacao) => {
-    if (await contexto.aplicar(operacao)) contexto.ir('ajustesDinheiro');
+  const aplicarERedesenhar = async (operacao, extra = {}) => {
+    if (await contexto.aplicar(operacao)) contexto.ir('ajustesDinheiro', extra);
   };
   const lista = categorias(estado);
 
@@ -50,8 +51,9 @@ export function desenhar(raiz, contexto) {
       botao('Mover e apagar', () => executar(() => aplicarERedesenhar((e) => apagarCategoria(e, categoria.id, destino.value))), 'botao perigo'),
       botao('Cancelar', () => { escolha.hidden = true; }, 'link bloco'));
 
-    return el('div', { class: 'segmento' },
+    return el('div', { class: 'segmento', 'data-id': categoria.id },
       el('div', { class: 'segmento-linha' },
+        alca(categoria.id, categoria.nome),
         nome,
         botao('Salvar', () => executar(() => aplicarERedesenhar((e) => renomearCategoria(e, categoria.id, nome.value))), 'link'),
         botao('Apagar', () => {
@@ -69,6 +71,13 @@ export function desenhar(raiz, contexto) {
 
   const novaCategoria = el('input', { type: 'text', maxlength: '30', placeholder: 'Nova categoria', 'aria-label': 'Nova categoria' });
 
+  // Lista de categorias ordenável pela alça; a nova ordem é salva ao soltar.
+  const listaDeCategorias = el('div', { class: 'caixa' }, lista.map(linhaDeCategoria));
+  tornarOrdenavel(listaDeCategorias, (de, para) => {
+    const { id } = lista[de];
+    executar(() => aplicarERedesenhar((e) => moverCategoria(e, id, para), { manterRolagem: true, foco: id }));
+  });
+
   raiz.append(
     topo('Ajustes do dinheiro', () => contexto.ir('dinheiro')),
     erro,
@@ -78,8 +87,8 @@ export function desenhar(raiz, contexto) {
       campoSaldo,
       botao('Salvar', salvarSaldo, 'link')),
     el('h2', {}, 'Categorias de saída'),
-    el('p', { class: 'suave' }, 'Usadas nas saídas em conta. São separadas dos segmentos do cartão.'),
-    el('div', { class: 'caixa' }, lista.map(linhaDeCategoria)),
+    el('p', { class: 'suave' }, 'Usadas nas saídas em conta. São separadas dos segmentos do cartão. Segure ⠿ e arraste para mudar a ordem.'),
+    listaDeCategorias,
     el('div', { class: 'segmento-linha' },
       novaCategoria,
       botao('Adicionar', () => executar(() => aplicarERedesenhar((e) => criarCategoria(e, novaCategoria.value))), 'link')),
@@ -87,4 +96,5 @@ export function desenhar(raiz, contexto) {
     ...secaoDeTema(),
     ...secaoDeBackup(contexto, executar, 'ajustesDinheiro', 'dinheiro'),
   );
+  if (parametros.foco) raiz.querySelector(`.alca[data-id="${CSS.escape(parametros.foco)}"]`)?.focus({ preventScroll: true });
 }

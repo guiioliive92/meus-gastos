@@ -166,6 +166,23 @@ input.valor { font-size: 28px; font-weight: 700; }
 .segmento-linha input { flex: 1; }
 main > .segmento-linha { margin-top: 10px; }
 
+/* Reordenar segmentos/categorias: alça ⠿ e linha sendo arrastada */
+.alca {
+  flex: none; width: 32px; min-height: 44px; margin-left: -6px;
+  display: flex; align-items: center; justify-content: center;
+  background: none; border: 0; border-radius: 10px; color: var(--texto-suave);
+  touch-action: none; cursor: grab;
+}
+.alca:focus-visible { outline: 2px solid var(--verde-grafico); outline-offset: 2px; }
+.segmento.deslocando { transition: transform .15s ease; }
+.segmento.arrastando {
+  position: relative; z-index: 3; cursor: grabbing;
+  background: var(--superficie); border-radius: 12px; box-shadow: var(--sombra-botao);
+  border-bottom-color: transparent;
+}
+.segmento.arrastando .alca { color: var(--verde-texto); cursor: grabbing; }
+body.ordenando { -webkit-user-select: none; user-select: none; }
+
 /* Botão "Ler a nota" no formulário de novo gasto */
 .ler-nota {
   display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px;

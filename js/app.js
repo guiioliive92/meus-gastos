@@ -128,7 +128,8 @@ function redesenhar() {
 function mostrar(nome, parametros) {
   tela = { nome, parametros };
   redesenhar();
-  window.scrollTo(0, 0);
+  // Reordenar nos Ajustes redesenha a mesma tela: mantém a rolagem onde estava.
+  if (!parametros.manterRolagem) window.scrollTo(0, 0);
 }
 
 function ir(nome, parametros = {}) {

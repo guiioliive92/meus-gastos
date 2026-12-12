@@ -121,6 +121,26 @@ export function movimentosDoMes(e, mes) {
     .sort((a, b) => b.data.localeCompare(a.data));
 }
 
+// Grupos das telas de detalhe (cartões da tela Dinheiro).
+export const GRUPOS = {
+  entradas: { titulo: 'Entradas', tipos: ['entrada'], vazio: 'Nenhuma entrada neste mês.' },
+  saidas: { titulo: 'Saídas', tipos: ['saida'], vazio: 'Nenhuma saída neste mês.' },
+  investido: { titulo: 'Investido', tipos: ['aplicacao', 'resgate'], vazio: 'Nenhum investimento ou resgate neste mês.' },
+};
+
+export const movimentosDoGrupo = (e, mes, grupo) => movimentosDoMes(e, mes)
+  .filter((m) => GRUPOS[grupo].tipos.includes(m.tipo));
+
+// Saídas do mês somadas por categoria, da maior para a menor.
+export function totaisPorCategoria(e, mes) {
+  const somas = new Map();
+  for (const m of movimentosDoMes(e, mes).filter((x) => x.tipo === 'saida')) {
+    somas.set(m.categoriaId ?? null, (somas.get(m.categoriaId ?? null) ?? 0) + m.centavos);
+  }
+  return [...somas].map(([id, centavos]) => ({ id, nome: nomeDaCategoria(e, id), centavos }))
+    .sort((a, b) => b.centavos - a.centavos);
+}
+
 // Quanto cada tipo muda o dinheiro em conta.
 const efeitoNaConta = { entrada: 1, saida: -1, aplicacao: -1, resgate: 1 };
 

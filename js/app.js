@@ -4,7 +4,7 @@ import { gerarRecorrencias } from './recorrencia.js';
 import { estadoInicial } from './modelo.js';
 import { criarRegistro, conferir as conferirPin, formatoValido } from './pin.js';
 import { desenhar as bloqueio } from './telas/bloqueio.js';
-import { el } from './telas/base.js';
+import { el, icone } from './telas/base.js';
 import { desenhar as ciclo } from './telas/ciclo.js';
 import { desenhar as lancamentos } from './telas/lancamentos.js';
 import { desenhar as historico } from './telas/historico.js';
@@ -13,10 +13,16 @@ import { desenhar as ajustes } from './telas/ajustes.js';
 import { desenhar as dinheiro } from './telas/dinheiro.js';
 import { desenhar as movimento } from './telas/movimento.js';
 import { desenhar as ajustesDinheiro } from './telas/ajustesDinheiro.js';
+import { desenhar as detalheDinheiro } from './telas/detalheDinheiro.js';
 
-const telas = { ciclo, lancamentos, historico, formulario, ajustes, dinheiro, movimento, ajustesDinheiro };
+const telas = {
+  ciclo, lancamentos, historico, formulario, ajustes, dinheiro, movimento, ajustesDinheiro, detalheDinheiro,
+};
 // Telas que mostram o menu do rodapé, na ordem em que aparecem.
-const SECOES = { dinheiro: 'Dinheiro', ciclo: 'Cartão de crédito' };
+const SECOES = {
+  dinheiro: { rotulo: 'Dinheiro', icone: 'carteira' },
+  ciclo: { rotulo: 'Cartão', icone: 'cartao' },
+};
 const raiz = document.getElementById('app');
 const caixaDeAviso = document.getElementById('aviso');
 
@@ -59,12 +65,12 @@ function aplicar(operacao) {
 
 function menuDoRodape() {
   return el('nav', { class: 'rodape', 'aria-label': 'Seções' },
-    Object.entries(SECOES).map(([nome, rotulo]) => el('button', {
+    Object.entries(SECOES).map(([nome, { rotulo, icone: desenho }]) => el('button', {
       type: 'button',
       class: nome === tela.nome ? 'ativo' : '',
       'aria-current': nome === tela.nome ? 'page' : null,
       onclick: () => { if (nome !== tela.nome) ir(nome); },
-    }, rotulo)));
+    }, icone(desenho), el('span', {}, rotulo))));
 }
 
 async function desbloquear(pin) {

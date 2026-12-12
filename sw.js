@@ -1,5 +1,5 @@
 // Para publicar uma atualização do app, aumente o número da versão abaixo.
-const VERSAO = 'gastos-v11';
+const VERSAO = 'gastos-v12';
 // O leitor de notas (vendor/, ~5 MB) não entra na lista abaixo: é guardado no
 // primeiro uso, num cache próprio que sobrevive às atualizações do app.
 const CACHE_DO_LEITOR = 'leitor-de-notas-v1';
@@ -12,6 +12,7 @@ const ARQUIVOS = [
   'icones/icone-192.png',
   'icones/icone-512.png',
   'js/app.js',
+  'js/aparencia.js',
   'js/armazenamento.js',
   'js/backup.js',
   'js/ciclo.js',
@@ -25,8 +26,10 @@ const ARQUIVOS = [
   'js/parcelas.js',
   'js/pin.js',
   'js/recorrencia.js',
+  'js/tema.js',
   'js/telas/ajustes.js',
   'js/telas/ajustesDinheiro.js',
+  'js/telas/aparencia.js',
   'js/telas/backup.js',
   'js/telas/base.js',
   'js/telas/bloqueio.js',

@@ -4,6 +4,7 @@ import { criarSegmento, renomearSegmento, apagarSegmento, definirLimite } from '
 import { lerValor } from '../dinheiro.js';
 import { secaoDeBackup } from './backup.js';
 import { secaoDePin } from './seguranca.js';
+import { secaoDeTema } from './aparencia.js';
 
 export function desenhar(raiz, contexto) {
   const estado = contexto.estado();
@@ -75,6 +76,7 @@ export function desenhar(raiz, contexto) {
       novoNome,
       botao('Adicionar', () => executar(() => aplicarERedesenhar((e) => criarSegmento(e, novoNome.value))), 'link')),
     ...secaoDePin(contexto, executar, 'ajustes'),
+    ...secaoDeTema(),
     ...secaoDeBackup(contexto, executar, 'ajustes', 'ciclo'),
   );
 }

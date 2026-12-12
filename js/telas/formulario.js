@@ -1,4 +1,5 @@
-import { el, botao, topo } from './base.js';
+import { el, botao, topo, iconeCamera } from './base.js';
+import { lerNota } from '../nota.js';
 import { umaVez } from '../envio.js';
 import { cicloDaData, cicloAtual, somarCiclos } from '../ciclo.js';
 import { lerValor } from '../dinheiro.js';
@@ -164,17 +165,37 @@ export function desenhar(raiz, contexto, parametros) {
     });
   }
 
-  // Dados lidos de uma nota fiscal (botão "Ler a nota" da tela do cartão): só preenchem, você confere.
-  let avisoDaNota = null;
-  const nota = !lancamento ? parametros.nota : null;
-  if (nota) {
-    if (nota.centavos) valor.value = emReais(nota.centavos);
-    if (nota.data) data.value = nota.data;
-    if (nota.loja) descricao.value = nota.loja;
-    if (nota.segmentoId && estado.segmentos.some((s) => s.id === nota.segmentoId)) segmento.value = nota.segmentoId;
-    const achou = [nota.centavos && 'valor', nota.data && 'data', nota.loja && 'loja'].filter(Boolean);
-    avisoDaNota = `Li ${achou.join(', ').replace(/, ([^,]*)$/, ' e $1')} da nota. Confira antes de salvar.`;
-  }
+  // "Ler a nota": tira a foto, lê o texto no aparelho e preenche o formulário para conferir.
+  const statusDaNota = el('p', { class: 'suave', role: 'status' });
+  const foto = el('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true });
+  const botaoNota = el('button', { type: 'button', class: 'botao ler-nota', onclick: () => foto.click() },
+    iconeCamera(), el('span', {}, 'Ler a nota'));
+  foto.addEventListener('change', () => executar(async () => {
+    const [arquivo] = foto.files;
+    foto.value = '';
+    if (!arquivo) return;
+    botaoNota.disabled = true;
+    statusDaNota.textContent = 'Lendo a nota…';
+    try {
+      const { lerTextoDaFoto } = await import('../ocr.js');
+      const texto = await lerTextoDaFoto(arquivo, (p) => { statusDaNota.textContent = `Lendo a nota… ${p}%`; });
+      const lido = lerNota(texto, hoje, estado.segmentos);
+      if (lido.centavos) valor.value = emReais(lido.centavos);
+      if (lido.data) data.value = lido.data;
+      if (lido.loja && !descricao.value.trim()) descricao.value = lido.loja;
+      if (lido.segmentoId && !segmento.value) segmento.value = lido.segmentoId;
+      const achou = [lido.centavos && 'valor', lido.data && 'data', lido.loja && 'loja'].filter(Boolean);
+      statusDaNota.textContent = achou.length
+        ? `Li ${achou.join(', ').replace(/, ([^,]*)$/, ' e $1')} da nota. Confira antes de salvar.`
+        : 'Não consegui ler os dados. Tente com mais luz e a nota esticada, ou preencha à mão.';
+    } catch (falha) {
+      statusDaNota.textContent = '';
+      throw falha;
+    } finally {
+      botaoNota.disabled = false;
+    }
+  }));
+  const blocoNota = el('div', {}, botaoNota, foto, statusDaNota);
 
   let explicacao = null;
   if (parcela) explicacao = `Parcela ${parcela.numero} de ${parcela.total}. Descrição e segmento valem para todas; o valor, só para esta.`;
@@ -182,7 +203,7 @@ export function desenhar(raiz, contexto, parametros) {
 
   const formulario = el('form', { novalidate: true },
     explicacao && el('p', { class: 'suave' }, explicacao),
-    avisoDaNota && el('p', { class: 'aviso-nota', role: 'status' }, avisoDaNota),
+    !lancamento && blocoNota,
     el('label', { class: 'campo' }, rotuloValor, valor),
     campo('Segmento', segmento),
     campoData,

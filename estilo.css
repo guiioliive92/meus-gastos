@@ -80,21 +80,13 @@ input.valor { font-size: 28px; font-weight: 700; }
 .segmento-linha input { flex: 1; }
 main > .segmento-linha { margin-top: 10px; }
 
-/* Botão secundário "Ler a nota", fixo acima do "+ Adicionar gasto" */
-.ler-nota-flutuante {
-  position: fixed; left: 50%; transform: translateX(-50%);
-  bottom: calc(134px + env(safe-area-inset-bottom));
-  width: min(448px, calc(100% - 32px)); min-height: 48px; padding: 12px;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  background: #12261d; border: 1px solid #24533d; border-radius: 16px;
-  color: #7ce3a8; font-weight: 600;
+/* Botão "Ler a nota" no formulário de novo gasto */
+.ler-nota {
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px;
+  background: #12261d; border-color: #24533d; color: #7ce3a8; font-weight: 600;
 }
-.ler-nota-flutuante:disabled { opacity: .7; }
-.espaco-ler-nota { height: 62px; } /* para o último item da lista não ficar atrás dos botões */
-.aviso-nota {
-  margin-top: 14px; padding: 10px 12px; border-radius: 12px;
-  background: #12261d; border: 1px solid #24533d; color: #c9f5dc; font-size: 14px;
-}
+.ler-nota:disabled { opacity: .6; }
+.ler-nota + input + .suave:empty { display: none; }
 
 /* Menu do rodapé: troca entre Dinheiro e Cartão de crédito */
 .rodape {
@@ -148,7 +140,7 @@ body.bloqueado .logo { display: none; }
 .pin-esqueci { margin-top: 28px; font-size: 14px; color: #a3aab6; }
 
 #aviso {
-  position: fixed; left: 16px; right: 16px; bottom: calc(194px + env(safe-area-inset-bottom));
+  position: fixed; left: 16px; right: 16px; bottom: calc(144px + env(safe-area-inset-bottom));
   max-width: 448px; margin: 0 auto; padding: 12px 14px;
   background: #e8eaed; color: #16181d; border-radius: 12px; font-size: 14px; text-align: center;
 }

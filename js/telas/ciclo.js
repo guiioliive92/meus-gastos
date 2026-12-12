@@ -1,5 +1,4 @@
-import { el, botao, visiveis, iconeCamera } from './base.js';
-import { lerNota } from '../nota.js';
+import { el, botao, visiveis } from './base.js';
 import { cicloAtual, cicloDaData, somarCiclos, periodo, situacao, formatarData } from '../ciclo.js';
 import { totalDoCiclo, totaisPorSegmento } from '../modelo.js';
 import { formatarValor } from '../dinheiro.js';
@@ -55,43 +54,6 @@ export function desenhar(raiz, contexto, parametros = {}) {
     }, el('i', { style: `width:${Math.min(100, Math.round(usado * 100))}%` })),
     el('span', { class: 'suave' }, textoLimite));
 
-  // "Ler a nota": tira a foto, lê aqui mesmo e abre o Novo gasto preenchido para conferir.
-  const foto = el('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true });
-  const rotuloNota = el('span', {}, 'Ler a nota');
-  const botaoNota = el('button', {
-    type: 'button',
-    class: 'ler-nota-flutuante',
-    onclick: () => { contexto.pausarRedesenho(true); foto.click(); },
-  }, iconeCamera(), rotuloNota);
-  foto.addEventListener('cancel', () => contexto.pausarRedesenho(false));
-  foto.addEventListener('change', async () => {
-    const [arquivo] = foto.files;
-    foto.value = '';
-    if (!arquivo || botaoNota.disabled) {
-      contexto.pausarRedesenho(false);
-      return;
-    }
-    botaoNota.disabled = true;
-    rotuloNota.textContent = 'Lendo a nota…';
-    try {
-      const { lerTextoDaFoto } = await import('../ocr.js');
-      const texto = await lerTextoDaFoto(arquivo, (p) => { rotuloNota.textContent = `Lendo a nota… ${p}%`; });
-      const nota = lerNota(texto, hoje, estado.segmentos);
-      if (!nota.centavos && !nota.data && !nota.loja) {
-        contexto.avisar('Não consegui ler a nota. Tente com mais luz e a nota esticada.');
-        return;
-      }
-      contexto.ir('formulario', { voltar: aqui, nota });
-    } catch (falha) {
-      console.error(falha);
-      contexto.avisar(falha.message || 'Não foi possível ler a nota.');
-    } finally {
-      botaoNota.disabled = false;
-      rotuloNota.textContent = 'Ler a nota';
-      contexto.pausarRedesenho(false);
-    }
-  });
-
   raiz.append(...visiveis([
     el('nav', { class: 'menu' },
       botao('Histórico', () => contexto.ir('historico'), 'link'),
@@ -116,9 +78,6 @@ export function desenhar(raiz, contexto, parametros = {}) {
         : 'Nenhum gasto ainda. Toque em "+ Adicionar gasto" para lançar o primeiro.'),
     totais.length > 0 && botao('Ver todos os lançamentos',
       () => contexto.ir('lancamentos', { cicloId: id, segmentoId: null, voltar: aqui }), 'link bloco'),
-    el('div', { class: 'espaco-ler-nota', 'aria-hidden': 'true' }),
-    botaoNota,
-    foto,
     botao('+ Adicionar gasto', () => contexto.ir('formulario', { voltar: aqui }), 'adicionar'),
   ]));
 }

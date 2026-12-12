@@ -1,0 +1,17 @@
+Leitor de notas fiscais (OCR) usado pelo botão "Ler a nota".
+
+Arquivos copiados sem alteração de cdn.jsdelivr.net:
+
+- tesseract.min.js e worker.min.js
+  Pacote tesseract.js 5.1.1 - https://github.com/naptha/tesseract.js
+- tesseract-core-simd-lstm.wasm.js e tesseract-core-lstm.wasm.js
+  Pacote tesseract.js-core 5.1.1 - https://github.com/naptha/tesseract.js-core
+- lang/por.traineddata.gz (idioma português, modelo 4.0.0_best_int)
+  Pacote @tesseract.js-data/por 1.0.0 - https://github.com/tesseract-ocr/tessdata
+
+Todos distribuídos sob a Apache License 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+
+Ficam no projeto (e não carregados da internet) porque a página só aceita
+arquivos do próprio site (Content-Security-Policy) e para a leitura funcionar
+offline, sem enviar a foto da nota para lugar nenhum.

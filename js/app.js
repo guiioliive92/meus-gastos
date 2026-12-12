@@ -119,7 +119,12 @@ function redesenhar() {
   if (SECOES[tela.nome]) raiz.append(menuDoRodape());
 }
 
+// Enquanto a câmera está aberta ou uma nota está sendo lida, voltar ao app não redesenha a tela.
+let redesenhoPausado = false;
+const pausarRedesenho = (pausar) => { redesenhoPausado = pausar; };
+
 function mostrar(nome, parametros) {
+  redesenhoPausado = false;
   tela = { nome, parametros };
   redesenhar();
   window.scrollTo(0, 0);
@@ -131,7 +136,7 @@ function ir(nome, parametros = {}) {
   else mostrar(nome, parametros);
 }
 
-const contexto = { estado: () => estado, hoje: relogio.hoje, aplicar, ir, avisar, pin };
+const contexto = { estado: () => estado, hoje: relogio.hoje, aplicar, ir, avisar, pin, pausarRedesenho };
 
 const gerarDoDia = () => aplicar((e) => gerarRecorrencias(e, relogio.hoje()));
 
@@ -139,7 +144,8 @@ async function atualizarDia(forcarDesenho = false) {
   relogio.atualizar();
   await gerarDoDia();
   // No formulário não redesenha, para não apagar o que está sendo digitado.
-  if (forcarDesenho || bloqueado || (tela.nome !== 'formulario' && tela.nome !== 'movimento')) redesenhar();
+  if (forcarDesenho || bloqueado) redesenhar();
+  else if (!redesenhoPausado && tela.nome !== 'formulario' && tela.nome !== 'movimento') redesenhar();
 }
 
 async function iniciar() {

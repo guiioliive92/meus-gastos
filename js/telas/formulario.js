@@ -164,12 +164,25 @@ export function desenhar(raiz, contexto, parametros) {
     });
   }
 
+  // Dados lidos de uma nota fiscal (botão "Ler a nota" da tela do cartão): só preenchem, você confere.
+  let avisoDaNota = null;
+  const nota = !lancamento ? parametros.nota : null;
+  if (nota) {
+    if (nota.centavos) valor.value = emReais(nota.centavos);
+    if (nota.data) data.value = nota.data;
+    if (nota.loja) descricao.value = nota.loja;
+    if (nota.segmentoId && estado.segmentos.some((s) => s.id === nota.segmentoId)) segmento.value = nota.segmentoId;
+    const achou = [nota.centavos && 'valor', nota.data && 'data', nota.loja && 'loja'].filter(Boolean);
+    avisoDaNota = `Li ${achou.join(', ').replace(/, ([^,]*)$/, ' e $1')} da nota. Confira antes de salvar.`;
+  }
+
   let explicacao = null;
   if (parcela) explicacao = `Parcela ${parcela.numero} de ${parcela.total}. Descrição e segmento valem para todas; o valor, só para esta.`;
   else if (recorrenciaAtiva) explicacao = 'Gasto recorrente. Valor, segmento e descrição valem deste em diante; a data, só para este.';
 
   const formulario = el('form', { novalidate: true },
     explicacao && el('p', { class: 'suave' }, explicacao),
+    avisoDaNota && el('p', { class: 'aviso-nota', role: 'status' }, avisoDaNota),
     el('label', { class: 'campo' }, rotuloValor, valor),
     campo('Segmento', segmento),
     campoData,

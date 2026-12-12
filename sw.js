@@ -1,5 +1,8 @@
 // Para publicar uma atualização do app, aumente o número da versão abaixo.
-const VERSAO = 'gastos-v7';
+const VERSAO = 'gastos-v8';
+// O leitor de notas (vendor/, ~5 MB) não entra na lista abaixo: é guardado no
+// primeiro uso, num cache próprio que sobrevive às atualizações do app.
+const CACHE_DO_LEITOR = 'leitor-de-notas-v1';
 
 const ARQUIVOS = [
   'index.html',
@@ -17,6 +20,8 @@ const ARQUIVOS = [
   'js/dinheiro.js',
   'js/envio.js',
   'js/modelo.js',
+  'js/nota.js',
+  'js/ocr.js',
   'js/parcelas.js',
   'js/pin.js',
   'js/recorrencia.js',
@@ -49,6 +54,16 @@ self.addEventListener('activate', (evento) => {
 self.addEventListener('fetch', (evento) => {
   const pedido = evento.request;
   if (pedido.method !== 'GET' || new URL(pedido.url).origin !== self.location.origin) return;
+  if (new URL(pedido.url).pathname.includes('/vendor/')) {
+    evento.respondWith(caches.open(CACHE_DO_LEITOR).then(async (cache) => {
+      const guardado = await cache.match(pedido);
+      if (guardado) return guardado;
+      const resposta = await fetch(pedido);
+      if (resposta.ok) cache.put(pedido, resposta.clone());
+      return resposta;
+    }));
+    return;
+  }
   evento.respondWith(caches.open(VERSAO).then(async (cache) => {
     const guardado = await cache.match(pedido.mode === 'navigate' ? 'index.html' : pedido);
     return guardado || fetch(pedido);
